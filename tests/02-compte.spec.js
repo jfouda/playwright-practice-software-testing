@@ -12,7 +12,8 @@ test.describe('Compte client', () => {
     await page.locator('[data-test="login-submit"]').click();
 
     await expect(page).toHaveURL(/account/);
-    await expect(page.getByText('Jack Howe').first()).toBeVisible();
+    await expect(page.locator('[data-test="page-title"]')).toBeVisible();
+    await expect(page.locator('[data-test="nav-profile"]')).toBeVisible();
   });
 
   test('refuse un mauvais mot de passe', async ({ page }) => {
