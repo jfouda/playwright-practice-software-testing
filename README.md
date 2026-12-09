@@ -41,11 +41,11 @@ Projet réalisé dans le cadre de mon apprentissage de l'automatisation des test
 
 Ce projet m'a appris à diagnostiquer des échecs réels :
 
-- **Un compte verrouillé par mes propres tests.** Un test non passant saisissait un mauvais mot de passe sur le même compte que le test de connexion valide. Après quelques exécutions, le site a verrouillé le compte (« Account locked, too many failed attempts ») et le test valide est devenu rouge, sans que son code soit en cause. Chaque test utilise désormais son propre compte, et le cas « mot de passe erroné » utilise un email inconnu côté API pour ne verrouiller aucun compte. Leçon : un test ne doit jamais dégrader un état dont un autre test dépend.
+- **Un compte verrouillé par mes propres tests.** Un test non passant saisissait un mauvais mot de passe sur le même compte que le test de connexion valide. Après quelques exécutions, le site a verrouillé le compte (« Account locked, too many failed attempts ») et le test valide est devenu rouge, sans que son code soit en cause. Chaque test utilise désormais son propre compte, et le cas « mot de passe erroné » utilise un email inconnu côté API pour ne verrouiller aucun compte. Leçon : un test ne doit jamais dégrader un état dont un autre test dépend (voir #2).
 - **Une erreur `strict mode violation`.** Un locator désignait plusieurs éléments à la fois (le nom d'un produit apparaissait aussi comme catégorie). Playwright refuse d'agir au hasard : j'ai repris un parcours déjà validé et utilisé `.first()`.
 - **Des enregistrements Codegen sans assertion.** Le script généré ne contenait que des actions et ne pouvait jamais échouer. Je l'ai découpé en tests ciblés et j'ai ajouté les vérifications avec `expect`.
 - **Des sélecteurs dépendants de la langue.** L'enregistrement contenait des libellés en français liés à mon navigateur. Je les ai remplacés par des `data-test`.
-- **Un test vert en local et rouge en intégration continue.** Le test de connexion valide échouait sur GitHub Actions. J'ai d'abord soupçonné un sélecteur, puis je me suis trompé deux fois avant de mesurer : en affichant l'URL et le texte de la page dans le journal, j'ai constaté que le site présentait une vérification anti-robot Cloudflare (« Performing security verification »), déclenchée par les adresses des serveurs GitHub. Plutôt que de contourner la protection, j'ai ignoré ce test en CI avec une raison explicite (`test.skip`) et conservé son exécution en local. Le même parcours reste couvert côté API.
+- **Un test vert en local et rouge en intégration continue.** Le test de connexion valide échouait sur GitHub Actions. J'ai d'abord soupçonné un sélecteur, puis je me suis trompé deux fois avant de mesurer : en affichant l'URL et le texte de la page dans le journal, j'ai constaté que le site présentait une vérification anti-robot Cloudflare (« Performing security verification »), déclenchée par les adresses des serveurs GitHub. Plutôt que de contourner la protection, j'ai ignoré ce test en CI avec une raison explicite (`test.skip`) et conservé son exécution en local. Le même parcours reste couvert côté API (voir #1).
 
 ## Comptes de démonstration utilisés
 
@@ -60,7 +60,19 @@ Comptes publics du site de démonstration, sans aucune donnée réelle :
 Les tests s'exécutent automatiquement sur GitHub Actions à chaque envoi de code (workflow `.github/workflows/playwright.yml`) et le rapport HTML est conservé en artefact.
 
 - **Résultat attendu en CI :** 39 tests réussis, 3 ignorés (la connexion valide, sur les 3 navigateurs)
-- **Raison :** depuis les serveurs GitHub, le site affiche une vérification anti-robot Cloudflare sur la page `/account`. Le test est donc ignoré quand la variable d'environnement `CI` est définie, avec la raison inscrite dans le code.
+- **Raison :** depuis les serveurs GitHub, le site affiche une vérification anti-robot Cloudflare sur la page `/account`. Le test est donc ignoré quand la variable d'environnement `CI` est définie, avec la raison inscrite dans le code (voir #1).
+
+## Limites connues et suivi
+
+Les points relevés pendant le projet sont suivis dans les [Issues](https://github.com/jfouda/playwright-practice-software-testing/issues) :
+
+| Issue | Sujet | État |
+|---|---|---|
+| #1 | Vérification anti-robot Cloudflare en CI | Ouverte, contournement en place (`test.skip`) |
+| #2 | Verrouillage des comptes de démonstration par les tests non passants | Fermée, corrigée |
+| #3 | Timeout ponctuel de l'API sur WebKit en CI | Ouverte, à surveiller |
+| #4 | Héberger l'application avec Docker pour tester l'interface de compte en CI | Ouverte |
+| #5 | Avertissement de dépréciation Node.js 20 dans le workflow | Ouverte |
 
 ## Prérequis
 
@@ -104,4 +116,4 @@ package.json             Dépendances et scripts
 - Réutiliser une session authentifiée entre les tests (`storageState`)
 - Structurer le code avec le Page Object Model
 - Valider le schéma JSON des réponses de l'API
-- Héberger l'application avec Docker dans le workflow pour tester aussi l'interface de compte en CI, sans passer par le site public
+- Héberger l'application avec Docker dans le workflow pour tester aussi l'interface de compte en CI, sans passer par le site public (#4)
