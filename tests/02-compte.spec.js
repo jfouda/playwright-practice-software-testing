@@ -12,6 +12,8 @@ test.describe('Compte client', () => {
     await page.locator('[data-test="login-submit"]').click();
 
     await expect(page).toHaveURL(/account/);
+    console.log('URL après connexion :', page.url());
+    console.log((await page.locator('body').innerText()).slice(0, 600));
     await expect(page.locator('[data-test="page-title"]')).toBeVisible();
     await expect(page.locator('[data-test="nav-profile"]')).toBeVisible();
   });
